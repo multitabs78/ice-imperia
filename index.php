@@ -736,6 +736,6 @@
 <!-- Быстрый возврат к началу: появляется на мобильном после прокрутки -->
 <button class="totop" id="totop" type="button" aria-label="Вернуться к началу страницы"></button>
 
-<script src="script.js?v=20261210-mobile"></script>
+<script src="script.js?v=20261210-mobile-lead-status"></script>
 </body>
 </html>

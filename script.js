@@ -1054,6 +1054,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (submitBtn && submitBtn.disabled) return;
       clearFail();
 
       var firstInvalid = null;
@@ -1081,11 +1082,12 @@
         body: new FormData(form),
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
-        .then(async function (res) {
-          var data = await res.json();
-          done();
-          if (res.ok && data && data.ok === true) showSuccess();
-          else showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
+        .then(function (res) {
+          return res.json().then(function (data) {
+            done();
+            if (res.ok && data && data.ok === true) showSuccess();
+            else showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
+          });
         })
         .catch(function () {
           done();
