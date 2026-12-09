@@ -1247,6 +1247,29 @@ h1,h2,h3,.h2,.h3,.h4{
   transition:border-color .3s var(--ease);
 }
 .faq__link:hover{border-bottom-color:var(--blue)}
+.faq__link[data-insurance-open]{color:var(--blue-dark)}
+
+/* Оформление страховки. Форма партнёра прокручивается под шапкой окна. */
+.insurance{
+  width:min(68rem,calc(100% - 32px));
+  height:min(52rem,calc(100% - 32px));
+  max-width:none;max-height:none;padding:0;
+  border:0;border-radius:var(--r);
+  color:var(--ink);background:var(--white);
+}
+.insurance[open]{display:flex;flex-direction:column}
+.insurance::backdrop{background:rgba(15,28,36,.85)}
+html:has(.insurance[open]){overflow:hidden}
+.insurance__header{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:clamp(12px,2vw,24px);background:var(--sand);
+  border-bottom:1px solid var(--ink-12);
+}
+.insurance__header h2{margin:0}
+.insurance__frame{display:block;width:100%;min-height:0;flex:1;border:0}
+@media (max-width:560px){
+  .insurance{width:100%;height:100%;height:100dvh;border-radius:0}
+}
 
 /* ---- Планшет: заголовок над списком, без залипания ---- */
 @media (max-width:1023px){
@@ -1648,12 +1671,13 @@ h1,h2,h3,.h2,.h3,.h4{
     transform:translateY(-102%);
     visibility:hidden;
     transition:transform .45s var(--ease),visibility 0s linear .45s;
-    max-height:100vh;overflow:auto;
+    max-height:100vh;max-height:100dvh;overflow:auto;
   }
   .nav.is-open{transform:translateY(0);visibility:visible;transition:transform .45s var(--ease),visibility 0s}
 
-  /* Пока меню открыто, кнопка в строке уступает место списку */
-  .nav.is-open ~ .header__cta{opacity:0;visibility:hidden;pointer-events:none}
+  /* Пока меню открыто, запись доступна внутри него */
+  .header .nav.is-open ~ .header__cta{opacity:0;visibility:hidden;pointer-events:none;transition:none}
+  body:has(.nav.is-open) .hero__cta{visibility:hidden}
 
   .nav__list{flex-direction:column;gap:0;width:100%;margin-bottom:22px}
   .nav__list li{border-bottom:1px solid var(--ink-12)}
@@ -1682,6 +1706,8 @@ h1,h2,h3,.h2,.h3,.h4{
 }
 
 @media (max-width:767px){
+  .nav{padding-top:clamp(92px,17svh,136px)}
+
   /* Шапка: логотип и бургер. Фон и кнопка появляются
      только после первого экрана (класс is-solid ставит скрипт) */
   .header.is-solid{background:rgba(255,255,255,.8)}

@@ -24,9 +24,10 @@
 # и «Команда» из файлов data/groups.json и data/team.json
 DirectoryIndex index.php index.html
 
-# Старая ссылка /index.html ведёт на главную
 <IfModule mod_rewrite.c>
   RewriteEngine On
+
+  # Старая ссылка /index.html ведёт на главную
   RewriteRule ^index\.html$ / [R=301,L]
 </IfModule>
 

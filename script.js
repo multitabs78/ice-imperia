@@ -463,6 +463,23 @@
     });
   });
 
+  var insuranceDialog = document.getElementById('insurance-dialog');
+  if (insuranceDialog && typeof insuranceDialog.showModal === 'function') {
+    var insuranceFrame = insuranceDialog.querySelector('iframe');
+    document.querySelectorAll('[data-insurance-open]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        insuranceDialog.showModal();
+        if (!insuranceFrame.hasAttribute('src')) insuranceFrame.src = link.href;
+      });
+    });
+
+    insuranceDialog.addEventListener('click', function (event) {
+      if (event.target === insuranceDialog) insuranceDialog.close();
+    });
+  }
+
   /* ------------------------------------------------------
      9. Карточки групп: раскрытие расписания и подробностей
         Внутри одного смыслового раздела открыта одна карточка:

@@ -21,7 +21,7 @@
   <link rel="preload" as="image" href="assets/img/hero.webp" type="image/webp" fetchpriority="high">
 
 
-  <link rel="stylesheet" href="styles.css?v=20260903c">
+  <link rel="stylesheet" href="styles.css?v=20261210">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -323,7 +323,7 @@
           ВНИМАНИЕ: содержание акции «Парни на лёд» временное.
           Условия ещё не определены — перед публикацией замените
           текст внутри .offer--boys. Структура менять не требуется.
-        -->
+
         <div class="offer offer--boys">
           <h3 class="offer__title">Парни на лёд</h3>
           <p class="offer__words">
@@ -337,7 +337,7 @@
             фигурное катание.
           </p>
         </div>
-
+       -->
       </div>
     </div>
   </section>
@@ -432,6 +432,17 @@
             </button>
             <div class="acc__panel" id="faq-2" role="region" aria-labelledby="faq-2-btn" hidden>
               <p>Возьмите флисовые штаны и кофту, перчатки и шапку. Одежда должна быть удобной и не сковывать движения.</p>
+            </div>
+          </div>
+
+          <div class="acc">
+            <button class="acc__btn" type="button" aria-expanded="false" aria-controls="faq-11" id="faq-11-btn">
+              <span class="acc__q">Нужны ли медицинская справка и страховка?</span>
+              <span class="acc__icon" aria-hidden="true"></span>
+            </button>
+            <div class="acc__panel" id="faq-11" role="region" aria-labelledby="faq-11-btn" hidden>
+              <p>На пробное занятие справка и страховка не нужны. Справка потребуется при зачислении в группу: это справка от врача о допуске к занятиям спортом.</p>
+              <p>Спортивную страховку мы рекомендуем оформить всем. Для участия в соревнованиях она обязательна. Полис можно <a class="faq__link" href="insurance.html" data-insurance-open aria-haspopup="dialog" aria-controls="insurance-dialog">оформить онлайн</a>.</p>
             </div>
           </div>
 
@@ -690,6 +701,7 @@
         <li><a class="footer__link" href="#team">Команда</a></li>
         <li><a class="footer__link" href="#prices">Группы и цены</a></li>
         <li><a class="footer__link" href="#faq">FAQ</a></li>
+        <li><a class="footer__link" href="insurance.html" data-insurance-open aria-haspopup="dialog" aria-controls="insurance-dialog">Оформить страховку</a></li>
         <li><a class="footer__link" href="#contacts">Контакты</a></li>
       </ul>
       <a class="footer__lead-link" href="#zapis">Записаться на бесплатное занятие</a>
@@ -706,9 +718,19 @@
   </div>
 </footer>
 
+<dialog class="insurance" id="insurance-dialog" aria-labelledby="insurance-title">
+  <header class="insurance__header">
+    <h2 class="h3" id="insurance-title">Спортивная страховка</h2>
+    <form method="dialog">
+      <button class="btn btn--outline btn--sm" type="submit" autofocus>Закрыть</button>
+    </form>
+  </header>
+  <iframe class="insurance__frame" title="Оформление спортивной страховки GoProtect"></iframe>
+</dialog>
+
 <!-- Быстрый возврат к началу: появляется на мобильном после прокрутки -->
 <button class="totop" id="totop" type="button" aria-label="Вернуться к началу страницы"></button>
 
-<script src="script.js?v=20260903c"></script>
+<script src="script.js?v=20261209"></script>
 </body>
 </html>

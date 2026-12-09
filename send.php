@@ -20,10 +20,6 @@
    поэтому заявки идут через ретранслятор. Токен бота хранится в свойствах
    Google Apps Script (см. docs/telegram-relay.gs), а не здесь.
 
-   Проверка связи:  https://ice-imperia.ru/send.php?selftest=1
-   Тестовое сообщение в чат и на почту:
-                    https://ice-imperia.ru/send.php?selftest=send
-   После настройки блок selftest из этого файла можно удалить.
    --------------------------------------------------------- */
 
 $config_path = __DIR__ . '/config.php';
@@ -65,6 +61,12 @@ function field($key, $limit = 200) {
     $value = isset($_POST[$key]) ? trim((string) $_POST[$key]) : '';
     $value = preg_replace('/[\r\n\t]+/u', ' ', $value);
     return mb_substr($value, 0, $limit);
+}
+
+// Диагностический selftest нельзя оставлять доступным из интернета:
+// он раскрывает конфигурацию и умеет отправлять реальные сообщения.
+if (isset($_GET['selftest'])) {
+    respond(false, 'Страница не найдена', 404);
 }
 
 /* ---------------------------------------------------------
