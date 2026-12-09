@@ -1042,6 +1042,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (submitBtn && submitBtn.disabled) return;
 
       var firstInvalid = null;
       fields.forEach(function (input) {
@@ -1069,12 +1070,11 @@
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
         .then(function (res) {
-          return res.json().catch(function () { return { ok: res.ok }; });
-        })
-        .then(function (data) {
-          done();
-          if (data && data.ok) showSuccess();
-          else showFail(data && data.message ? data.message + '.' : '');
+          return res.json().then(function (data) {
+            done();
+            if (res.ok && data && data.ok === true) showSuccess();
+            else showFail(data && typeof data.message === 'string' ? data.message : '');
+          });
         })
         .catch(function () {
           done();
