@@ -4,7 +4,7 @@
   if (!/^https?:$/.test(window.location.protocol)) return;
 
   var counterId = 113108880;
-  var cookieName = 'ice_analytics_consent';
+  var storageKey = 'cookie_consent';
   var tag;
   var tagReady = false;
   var counterRunning = false;
@@ -13,29 +13,24 @@
 
   function readChoice() {
     try {
-      var match = document.cookie.match(/(?:^|;\s*)ice_analytics_consent=(allow(?:-[a-z0-9-]+)?|deny)(?:;|$)/);
-      return match ? match[1] : '';
+      var choice = localStorage.getItem(storageKey);
+      return choice === 'accepted' || choice === 'declined' ? choice : '';
     } catch (error) {
       return '';
     }
   }
 
   function saveChoice(choice) {
-    // Новое значение позволяет отличить сохранённое согласие от старой cookie.
-    var value = choice === 'allow'
-      ? 'allow-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
-      : 'deny';
-    var cookie = cookieName + '=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax';
     try {
-      document.cookie = cookie + (window.location.protocol === 'https:' ? '; Secure' : '');
+      localStorage.setItem(storageKey, choice);
+      return readChoice() === choice;
     } catch (error) {
       return false;
     }
-    return readChoice() === value;
   }
 
   function analyticsAllowed() {
-    return !refusedOnPage && readChoice().startsWith('allow');
+    return !refusedOnPage && readChoice() === 'accepted';
   }
 
   function runCounter(method, value) {
@@ -86,33 +81,62 @@
   var panel = document.createElement('section');
   panel.className = 'analytics-consent';
   panel.id = 'analytics-consent';
-  panel.hidden = true;
-  panel.setAttribute('aria-labelledby', 'analytics-consent-title');
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Использование cookie');
+  panel.setAttribute('aria-live', 'polite');
   panel.innerHTML = [
-    '<h2 id="analytics-consent-title">Настройки cookie</h2>',
-    '<p>Яндекс Метрика помогает нам узнавать, как люди находят сайт. Включим её только с вашего разрешения.</p>',
-    '<a href="privacy.html#cookies">Как мы используем cookie</a>',
+    '<p><span data-message>Мы используем cookie, чтобы сайт работал удобнее.</span> <a href="privacy.html#cookies">Подробнее</a></p>',
     '<div class="analytics-consent__actions">',
-    '  <button type="button" data-choice="deny">Отказаться</button>',
-    '  <button type="button" data-choice="allow">Разрешить аналитику</button>',
-    '</div>',
-    '<p data-status role="status" hidden></p>'
+    '  <button type="button" class="analytics-consent__accept" data-choice="accepted">Хорошо</button>',
+    '  <button type="button" data-choice="declined">Не нужно</button>',
+    '</div>'
   ].join('');
-  var main = document.querySelector('main');
-  if (main) main.before(panel);
-  else document.body.appendChild(panel);
 
   var settings = document.createElement('button');
   settings.type = 'button';
   settings.className = 'footer__legal analytics-consent__settings';
   settings.textContent = 'Настройки cookie';
-  settings.setAttribute('aria-controls', panel.id);
+  settings.setAttribute('aria-expanded', 'false');
   var footer = document.querySelector('.footer__legals');
   if (footer) footer.appendChild(settings);
 
-  function showPanel(open) {
-    panel.hidden = !open;
-    settings.setAttribute('aria-expanded', String(open));
+  var notice = panel.querySelector('[data-message]');
+  var defaultMessage = notice.textContent;
+  var motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var showTimer;
+  var removeTimer;
+  var openedFromFooter = false;
+
+  function openPanel(fromFooter) {
+    window.clearTimeout(showTimer);
+    window.clearTimeout(removeTimer);
+    openedFromFooter = fromFooter;
+    notice.textContent = defaultMessage;
+    panel.inert = false;
+    if (settings.isConnected) settings.after(panel);
+    else document.body.appendChild(panel);
+    settings.setAttribute('aria-controls', panel.id);
+    settings.setAttribute('aria-expanded', 'true');
+
+    if (motion.matches) {
+      panel.classList.add('is-visible');
+    } else {
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(function () {
+          if (panel.isConnected && !panel.inert) panel.classList.add('is-visible');
+        });
+      });
+    }
+  }
+
+  function closePanel() {
+    if (openedFromFooter && panel.contains(document.activeElement)) settings.focus({ preventScroll: true });
+    panel.inert = true;
+    panel.classList.remove('is-visible');
+    settings.setAttribute('aria-expanded', 'false');
+    settings.removeAttribute('aria-controls');
+    if (motion.matches) panel.remove();
+    else removeTimer = window.setTimeout(function () { panel.remove(); }, 200);
   }
 
   function syncCounter() {
@@ -120,41 +144,36 @@
     else stopCounter();
   }
 
-  var status = panel.querySelector('[data-status]');
-  var settingsOpened = false;
+  function schedulePanel() {
+    if (readChoice() || panel.isConnected) return;
+    showTimer = window.setTimeout(function () {
+      if (!readChoice()) openPanel(false);
+    }, 2000);
+  }
+
   settings.addEventListener('click', function () {
-    settingsOpened = panel.hidden;
-    showPanel(settingsOpened);
-    if (settingsOpened) panel.querySelector('button').focus();
+    if (panel.isConnected && !panel.inert) closePanel();
+    else openPanel(true);
   });
 
   panel.querySelectorAll('[data-choice]').forEach(function (button) {
     button.addEventListener('click', function () {
-      var denied = button.dataset.choice === 'deny';
-      if (denied) {
+      var choice = button.dataset.choice;
+      if (choice === 'declined') {
         refusedOnPage = true;
         stopCounter();
       }
 
-      if (!saveChoice(button.dataset.choice)) {
+      if (!saveChoice(choice)) {
         refusedOnPage = true;
         stopCounter();
-        status.textContent = denied
-          ? 'Аналитика выключена на этой странице. Браузер не сохранил ваш выбор'
-          : 'Браузер не сохранил выбор. Аналитика выключена.';
-        status.hidden = false;
+        notice.textContent = 'Выбор не сохранён. Аналитика выключена.';
         return;
       }
 
-      if (!denied) {
-        refusedOnPage = false;
-        syncCounter();
-      }
-
-      status.hidden = true;
-      showPanel(false);
-      if (settingsOpened) settings.focus();
-      settingsOpened = false;
+      refusedOnPage = choice === 'declined';
+      syncCounter();
+      closePanel();
     });
   });
 
@@ -166,6 +185,10 @@
 
   window.addEventListener('pageshow', syncCounter);
   window.addEventListener('focus', syncCounter);
-  showPanel(!readChoice());
+  window.addEventListener('storage', function (event) {
+    if (event.key === storageKey || event.key === null) syncCounter();
+  });
+  if (document.readyState === 'complete') schedulePanel();
+  else window.addEventListener('load', schedulePanel, { once: true });
   syncCounter();
 })();
