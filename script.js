@@ -932,6 +932,7 @@
     var resetBtn = success ? success.querySelector('[data-reset]') : null;
     var submitBtn = form.querySelector('[type="submit"]');
     var submitLabel = submitBtn ? submitBtn.textContent.trim() : 'Оставить заявку';
+    var submitDescription = submitBtn && submitBtn.getAttribute('aria-describedby');
     var failBox = form.querySelector('[data-fail]');
     var fields = Array.prototype.slice.call(form.querySelectorAll('[data-validate]'));
     var phoneInput = form.querySelector('[name="phone"]');
@@ -1020,10 +1021,21 @@
       });
     });
 
-    function showFail(message) {
+    function clearFail() {
+      if (failBox) failBox.hidden = true;
+      if (!submitBtn || !failBox || !failBox.id) return;
+      if (submitDescription) submitBtn.setAttribute('aria-describedby', submitDescription);
+      else submitBtn.removeAttribute('aria-describedby');
+    }
+
+    function showFail(message, restoreSubmitFocus) {
       if (!failBox) return;
       failBox.textContent = message || 'Не удалось отправить заявку. Попробуйте ещё раз.';
       failBox.hidden = false;
+      if (submitBtn && failBox.id) {
+        submitBtn.setAttribute('aria-describedby', [submitDescription, failBox.id].filter(Boolean).join(' '));
+      }
+      if (restoreSubmitFocus && document.activeElement === document.body) submitBtn.focus();
     }
 
     function done() {
@@ -1042,6 +1054,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      clearFail();
 
       var firstInvalid = null;
       fields.forEach(function (input) {
@@ -1052,7 +1065,7 @@
         return;
       }
 
-      if (failBox) failBox.hidden = true;
+      var restoreSubmitFocus = submitBtn && document.activeElement === submitBtn;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Отправляем…';
@@ -1068,17 +1081,15 @@
         body: new FormData(form),
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
-        .then(function (res) {
-          return res.json().catch(function () { return { ok: res.ok }; });
-        })
-        .then(function (data) {
+        .then(async function (res) {
+          var data = await res.json();
           done();
-          if (data && data.ok) showSuccess();
-          else showFail(data && data.message ? data.message + '.' : '');
+          if (res.ok && data && data.ok === true) showSuccess();
+          else showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
         })
         .catch(function () {
           done();
-          showFail('');
+          showFail('', restoreSubmitFocus);
         });
     });
 
@@ -1086,7 +1097,7 @@
       resetBtn.addEventListener('click', function () {
         form.reset();
         fields.forEach(clearError);
-        if (failBox) failBox.hidden = true;
+        clearFail();
         success.hidden = true;
         form.hidden = false;
         if (fields[0]) fields[0].focus();
