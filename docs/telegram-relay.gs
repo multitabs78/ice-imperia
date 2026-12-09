@@ -18,7 +18,7 @@
 
          BOT_TOKEN   — токен бота от @BotFather
          CHAT_ID     — id чата, например -1001234567890
-         RELAY_KEY   — случайный секрет, совпадающий с IMPERIA_RELAY_KEY на сервере
+         RELAY_KEY   — случайный секрет, совпадающий с relay_key в config.php
          SHEET_ID    — необязательно: id Google Таблицы для журнала заявок
 
       Нажмите «Сохранить свойства скрипта».
@@ -31,8 +31,8 @@
 
    5. Скопируйте «URL веб-приложения» (вида
       https://script.google.com/macros/s/AKfyc.../exec)
-      и укажите его в relay_url в config.php. Задайте IMPERIA_RELAY_KEY
-      в файле .env.imperia-relay рядом с public_html или в окружении PHP.
+      и укажите его в relay_url рабочего config.php. В relay_key укажите
+      значение RELAY_KEY из Script Properties.
 
    6. Проверьте: откройте адрес веб-приложения в браузере.
       Должно появиться {"ok":true,"service":"relay"}.

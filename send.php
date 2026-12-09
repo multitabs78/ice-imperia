@@ -39,14 +39,7 @@ $site_name  = (string) setting('site_name', 'Империя льда');
 $email_to   = (string) setting('email_to');
 $email_from = (string) setting('email_from');
 $relay_url  = (string) setting('relay_url');
-$relay_key  = (string) getenv('IMPERIA_RELAY_KEY');
-if ($relay_url !== '' && $relay_key === '') {
-    // На Timeweb этот файл находится рядом с public_html.
-    $secret = @file_get_contents(dirname(__DIR__) . '/.env.imperia-relay');
-    if ($secret !== false && preg_match('/\AIMPERIA_RELAY_KEY=([^\r\n]+)\r?\n?\z/', $secret, $match)) {
-        $relay_key = trim($match[1]) === '' ? '' : $match[1];
-    }
-}
+$relay_key  = (string) setting('relay_key');
 $proxy      = (string) setting('proxy');
 
 $config_missing = !is_file($config_path);
@@ -280,8 +273,8 @@ if ($relay_url !== '') {
 // Если задан ретранслятор, идём через него: он перешлёт заявку в Telegram
 $endpoint = $relay_url !== '' ? $relay_url : $url;
 
-$sent = ($relay_url !== '' && $relay_key === '')
-    ? ['body' => '', 'error' => 'не задан IMPERIA_RELAY_KEY', 'code' => 0, 'via' => '']
+$sent = ($relay_url !== '' && trim($relay_key) === '')
+    ? ['body' => '', 'error' => 'не задан relay_key в config.php', 'code' => 0, 'via' => '']
     : tg_request($endpoint, $payload);
 $result = json_decode($sent['body'], true);
 $tg_ok = $sent['code'] >= 200 && $sent['code'] < 300 && ($result['ok'] ?? false) === true;

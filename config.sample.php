@@ -10,9 +10,8 @@
 
    Сам config.php в репозиторий не попадает — в нём ключи
    и адреса, которым не место в истории версий.
-   При заполненном relay_url задайте IMPERIA_RELAY_KEY через окружение PHP
-   или файл .env.imperia-relay рядом с public_html. Значение берётся из
-   свойства RELAY_KEY в Google Apps Script. См. инструкцию docs/README.md.
+   При заполненном relay_url укажите relay_key из Script Properties
+   Google Apps Script. Убедитесь, что прямой HTTP-доступ к config.php закрыт.
    ========================================================= */
 
 return array(
@@ -38,6 +37,9 @@ return array(
 
     // Адрес веб-приложения Google Apps Script
     'relay_url' => '',
+
+    // Значение свойства RELAY_KEY из Google Apps Script.
+    'relay_key' => '',
 
     /* --- Запасной канал: почта -------------------------- */
     // PHP пробует этот канал, если Telegram не подтвердил отправку.
