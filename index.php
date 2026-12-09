@@ -46,20 +46,10 @@
     ]
   }
   </script>
-  <script>
-    (function (w, d) {
-      w.ym = w.ym || function () { (w.ym.a = w.ym.a || []).push(arguments); };
-      w.ym.l = Date.now();
-      var tag = d.createElement("script");
-      tag.async = true;
-      tag.src = "https://mc.yandex.ru/metrika/tag.js?id=113108880";
-      d.head.appendChild(tag);
-    })(window, document);
-    ym(113108880, "init", { ssr: true, accurateTrackBounce: true, trackLinks: true });
-  </script>
+  <link rel="stylesheet" href="assets/analytics-consent.css?v=1">
+  <script defer src="assets/analytics-consent.js?v=1"></script>
 </head>
 <body>
-<noscript><img src="https://mc.yandex.ru/watch/113108880" style="position:absolute; left:-9999px;" alt=""></noscript>
 
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 
@@ -743,6 +733,6 @@
 <!-- Быстрый возврат к началу: появляется на мобильном после прокрутки -->
 <button class="totop" id="totop" type="button" aria-label="Вернуться к началу страницы"></button>
 
-<script src="script.js?v=20261210-metrika"></script>
+<script src="script.js?v=20261210-consent"></script>
 </body>
 </html>

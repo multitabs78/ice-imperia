@@ -1085,12 +1085,8 @@
 
             showSuccess();
             // Сервер возвращает ok и для ловушки, но не передаёт такую заявку.
-            if (!honeypotFilled && typeof window.ym === 'function') {
-              try {
-                window.ym(113108880, 'reachGoal', 'trial_submit_success');
-              } catch (error) {
-                // Ошибка счётчика не влияет на состояние принятой заявки.
-              }
+            if (!honeypotFilled && window.iceAnalytics) {
+              window.iceAnalytics.trackTrial();
             }
           });
         })
