@@ -10,8 +10,9 @@
 
    Сам config.php в репозиторий не попадает — в нём ключи
    и адреса, которым не место в истории версий.
-   При заполненном relay_url передайте PHP-процессу IMPERIA_RELAY_KEY
-   со значением свойства RELAY_KEY в Google Apps Script.
+   При заполненном relay_url задайте IMPERIA_RELAY_KEY через окружение PHP
+   или файл .env.imperia-relay рядом с public_html. Значение берётся из
+   свойства RELAY_KEY в Google Apps Script. См. инструкцию docs/README.md.
    ========================================================= */
 
 return array(

@@ -31,8 +31,8 @@
 
    5. Скопируйте «URL веб-приложения» (вида
       https://script.google.com/macros/s/AKfyc.../exec)
-      и укажите его в relay_url в config.php. Передайте секрет PHP-процессу
-      через переменную окружения IMPERIA_RELAY_KEY.
+      и укажите его в relay_url в config.php. Задайте IMPERIA_RELAY_KEY
+      в файле .env.imperia-relay рядом с public_html или в окружении PHP.
 
    6. Проверьте: откройте адрес веб-приложения в браузере.
       Должно появиться {"ok":true,"service":"relay"}.

@@ -40,6 +40,13 @@ $email_to   = (string) setting('email_to');
 $email_from = (string) setting('email_from');
 $relay_url  = (string) setting('relay_url');
 $relay_key  = (string) getenv('IMPERIA_RELAY_KEY');
+if ($relay_url !== '' && $relay_key === '') {
+    // На Timeweb этот файл находится рядом с public_html.
+    $secret = @file_get_contents(dirname(__DIR__) . '/.env.imperia-relay');
+    if ($secret !== false && preg_match('/\AIMPERIA_RELAY_KEY=([^\r\n]+)\r?\n?\z/', $secret, $match)) {
+        $relay_key = trim($match[1]) === '' ? '' : $match[1];
+    }
+}
 $proxy      = (string) setting('proxy');
 
 $config_missing = !is_file($config_path);
