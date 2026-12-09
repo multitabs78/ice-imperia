@@ -932,10 +932,10 @@
     var resetBtn = success ? success.querySelector('[data-reset]') : null;
     var submitBtn = form.querySelector('[type="submit"]');
     var submitLabel = submitBtn ? submitBtn.textContent.trim() : 'Оставить заявку';
+    var submitDescription = submitBtn && submitBtn.getAttribute('aria-describedby');
     var failBox = form.querySelector('[data-fail]');
     var fields = Array.prototype.slice.call(form.querySelectorAll('[data-validate]'));
     var phoneInput = form.querySelector('[name="phone"]');
-    var submitting = false;
 
     function errorBox(input) {
       return form.querySelector('[data-error-for="' + input.name + '"]');
@@ -1021,14 +1021,24 @@
       });
     });
 
-    function showFail(message) {
+    function clearFail() {
+      if (failBox) failBox.hidden = true;
+      if (!submitBtn || !failBox || !failBox.id) return;
+      if (submitDescription) submitBtn.setAttribute('aria-describedby', submitDescription);
+      else submitBtn.removeAttribute('aria-describedby');
+    }
+
+    function showFail(message, restoreSubmitFocus) {
       if (!failBox) return;
       failBox.textContent = message || 'Не удалось отправить заявку. Попробуйте ещё раз.';
       failBox.hidden = false;
+      if (submitBtn && failBox.id) {
+        submitBtn.setAttribute('aria-describedby', [submitDescription, failBox.id].filter(Boolean).join(' '));
+      }
+      if (restoreSubmitFocus && document.activeElement === document.body) submitBtn.focus();
     }
 
     function done() {
-      submitting = false;
       if (!submitBtn) return;
       submitBtn.disabled = false;
       submitBtn.textContent = submitLabel;
@@ -1044,7 +1054,8 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (submitting || form.hidden) return;
+      if (form.hidden || (submitBtn && submitBtn.disabled)) return;
+      clearFail();
 
       var firstInvalid = null;
       fields.forEach(function (input) {
@@ -1055,8 +1066,7 @@
         return;
       }
 
-      if (failBox) failBox.hidden = true;
-      submitting = true;
+      var restoreSubmitFocus = submitBtn && document.activeElement === submitBtn;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Отправляем…';
@@ -1078,21 +1088,18 @@
         .then(function (res) {
           return res.json().then(function (data) {
             done();
-            if (!res.ok || !data || data.ok !== true) {
-              showFail(data && data.ok !== true && data.message ? data.message + '.' : '');
-              return;
-            }
-
-            showSuccess();
-            // Сервер возвращает ok и для ловушки, но не передаёт такую заявку.
-            if (!honeypotFilled && window.iceAnalytics) {
-              window.iceAnalytics.trackTrial();
+            if (res.ok && data && data.ok === true) {
+              showSuccess();
+              // Сервер возвращает ok для ловушки, хотя заявка не отправлена.
+              if (!honeypotFilled && window.iceAnalytics) window.iceAnalytics.trackTrial();
+            } else {
+              showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
             }
           });
         })
         .catch(function () {
           done();
-          showFail('');
+          showFail('', restoreSubmitFocus);
         });
     });
 
@@ -1100,7 +1107,7 @@
       resetBtn.addEventListener('click', function () {
         form.reset();
         fields.forEach(clearError);
-        if (failBox) failBox.hidden = true;
+        clearFail();
         success.hidden = true;
         form.hidden = false;
         if (fields[0]) fields[0].focus();

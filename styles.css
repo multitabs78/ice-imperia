@@ -364,6 +364,7 @@ h1,h2,h3,.h2,.h3,.h4{
 /* Вторичное действие — ссылка, а не вторая кнопка */
 .hero__link{
   display:inline-flex;align-items:center;gap:9px;
+  min-height:44px;
   font-size:.98rem;font-weight:500;color:rgba(255,255,255,.88);
   padding-bottom:4px;
   border-bottom:1px solid rgba(255,255,255,.3);
@@ -991,7 +992,7 @@ h1,h2,h3,.h2,.h3,.h4{
 /* ---- Кнопка раскрытия ---- */
 .gcard__toggle{
   display:flex;align-items:center;justify-content:space-between;gap:16px;
-  width:100%;padding:13px 0 0;
+  width:100%;min-height:44px;padding:13px 0 0;
   background:none;border:0;border-top:1px solid var(--ink-12);
   cursor:pointer;text-align:left;
   font-size:.92rem;font-weight:600;color:var(--ink);
@@ -1330,6 +1331,7 @@ html:has(.insurance[open]){overflow:hidden}
 .chosen strong{font-weight:600;color:var(--ink)}
 .chosen__reset{
   flex:0 0 auto;cursor:pointer;padding:2px 0;
+  display:inline-flex;align-items:center;min-height:44px;
   font-size:.86rem;color:var(--blue);white-space:nowrap;
   border-bottom:1px solid rgba(0,149,186,.35);
   transition:border-color .3s var(--ease),color .3s var(--ease);
@@ -1375,6 +1377,13 @@ html:has(.insurance[open]){overflow:hidden}
   font-size:.88rem;line-height:1.5;color:var(--ink-70);
 }
 .check input{position:absolute;opacity:0;width:0;height:0}
+.check__control{
+  position:relative;flex:0 0 44px;height:44px;
+  display:grid;place-items:center;
+}
+.check__control input{inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.check__control .check__box{margin:0}
+.check:has(.check__control) .check__text{padding-top:2px}
 .check__box{
   flex:0 0 auto;width:20px;height:20px;margin-top:1px;
   border:1px solid var(--ink-12);border-radius:3px;background:var(--white);
@@ -1390,13 +1399,16 @@ html:has(.insurance[open]){overflow:hidden}
 .check input:checked + .check__box{background:var(--blue);border-color:var(--blue)}
 .check input:checked + .check__box::after{opacity:1;transform:rotate(-45deg) scale(1)}
 .check input:focus-visible + .check__box{outline:2px solid var(--blue);outline-offset:3px}
-.check__text a{
+.check__text a,.check__documents a{
   color:var(--ink);border-bottom:1px solid var(--ink-12);
   transition:color .3s var(--ease),border-color .3s var(--ease);
 }
-.check__text a:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.check__text a:hover,.check__documents a:hover{color:var(--blue);border-bottom-color:var(--blue)}
+.check__documents{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:56px;font-size:.88rem}
+.check__documents a{display:inline-flex;align-items:center;min-width:44px;min-height:44px}
 .field--check.has-error .check__box{border-color:#B3402F;background:#FDF6F4}
 .field--check .field__error{margin-top:8px}
+.field--check .field__error:empty{display:none}
 
 /* Юридические страницы */
 .legal{max-width:760px;margin:0 auto;padding:clamp(120px,14vw,170px) var(--gap) clamp(56px,8vw,92px)}
@@ -1711,7 +1723,11 @@ html:has(.insurance[open]){overflow:hidden}
   /* Шапка: логотип и бургер. Фон и кнопка появляются
      только после первого экрана (класс is-solid ставит скрипт) */
   .header.is-solid{background:rgba(255,255,255,.8)}
-  .header__inner{position:relative}
+  .header__inner{position:relative;gap:12px}
+  .brand{flex:0 1 auto;min-width:0}
+  .brand__mark{flex:none}
+  .brand__text{min-width:0}
+  .brand__sub{white-space:normal}
 
   /* Кнопка по центру и вне потока: её появление не двигает вёрстку */
   .header__cta{
@@ -1741,9 +1757,12 @@ html:has(.insurance[open]){overflow:hidden}
   }
   .header__cta .label-wide{display:none}
   .header__cta .label-mobile{display:inline}
-  .header__cta.btn--sm{padding:10px 14px;font-size:.8rem}
-  .burger{margin-right:-10px}
+  .header__cta.btn--sm{min-height:44px;padding:10px 14px;font-size:.8rem}
 
+}
+
+@media (max-width:360px){
+  .header__cta.btn--sm{padding-inline:10px}
 }
 
 @media (max-width:640px){
