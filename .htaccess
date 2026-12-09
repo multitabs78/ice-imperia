@@ -27,8 +27,9 @@ DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Старая ссылка /index.html ведёт на главную
-  RewriteRule ^index\.html$ / [R=301,L]
+  # Перенаправляем только прямой запрос, сохраняя параметры URL.
+  RewriteCond %{THE_REQUEST} "\s/+index\.(?:php|html)(?:\?|\s)" [NC]
+  RewriteRule ^index\.(php|html)$ https://ice-imperia.ru/ [R=301,L,NC]
 </IfModule>
 
 # Кодировка по умолчанию

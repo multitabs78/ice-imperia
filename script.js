@@ -935,6 +935,7 @@
     var failBox = form.querySelector('[data-fail]');
     var fields = Array.prototype.slice.call(form.querySelectorAll('[data-validate]'));
     var phoneInput = form.querySelector('[name="phone"]');
+    var submitting = false;
 
     function errorBox(input) {
       return form.querySelector('[data-error-for="' + input.name + '"]');
@@ -1027,6 +1028,7 @@
     }
 
     function done() {
+      submitting = false;
       if (!submitBtn) return;
       submitBtn.disabled = false;
       submitBtn.textContent = submitLabel;
@@ -1042,6 +1044,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (submitting || form.hidden) return;
 
       var firstInvalid = null;
       fields.forEach(function (input) {
@@ -1053,6 +1056,7 @@
       }
 
       if (failBox) failBox.hidden = true;
+      submitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Отправляем…';
@@ -1063,18 +1067,32 @@
         return;
       }
 
+      var payload = new FormData(form);
+      var honeypotFilled = String(payload.get('company') || '').trim() !== '';
+
       fetch(FORM_ENDPOINT, {
         method: 'POST',
-        body: new FormData(form),
+        body: payload,
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
         .then(function (res) {
-          return res.json().catch(function () { return { ok: res.ok }; });
-        })
-        .then(function (data) {
-          done();
-          if (data && data.ok) showSuccess();
-          else showFail(data && data.message ? data.message + '.' : '');
+          return res.json().then(function (data) {
+            done();
+            if (!res.ok || !data || data.ok !== true) {
+              showFail(data && data.ok !== true && data.message ? data.message + '.' : '');
+              return;
+            }
+
+            showSuccess();
+            // Сервер возвращает ok и для ловушки, но не передаёт такую заявку.
+            if (!honeypotFilled && typeof window.ym === 'function') {
+              try {
+                window.ym(113108880, 'reachGoal', 'trial_submit_success');
+              } catch (error) {
+                // Ошибка счётчика не влияет на состояние принятой заявки.
+              }
+            }
+          });
         })
         .catch(function () {
           done();
