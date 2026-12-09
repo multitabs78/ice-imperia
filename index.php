@@ -21,7 +21,7 @@
   <link rel="preload" as="image" href="assets/img/hero.webp" type="image/webp" fetchpriority="high">
 
 
-  <link rel="stylesheet" href="styles.css?v=20261210">
+  <link rel="stylesheet" href="styles.css?v=20261210-mobile">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -621,21 +621,26 @@
           <!-- Согласие: отдельное обязательное поле, без отметки форма не уходит -->
           <div class="field field--check">
             <label class="check">
-              <input type="checkbox" id="agree" name="agree" value="1" data-validate
-                     aria-describedby="err-agree" required>
-              <span class="check__box" aria-hidden="true"></span>
+              <span class="check__control">
+                <input type="checkbox" id="agree" name="agree" value="1" data-validate
+                       aria-describedby="err-agree" required>
+                <span class="check__box" aria-hidden="true"></span>
+              </span>
               <span class="check__text">
-                <a href="consent.html" target="_blank" rel="noopener">Я даю согласие на обработку персональных данных</a>
-                и подтверждаю, что ознакомлен(а) с
-                <a href="privacy.html" target="_blank" rel="noopener">Политикой в отношении обработки персональных данных</a>.
+                Я даю согласие на обработку персональных данных и подтверждаю,
+                что ознакомлен(а) с Политикой в отношении обработки персональных данных.
               </span>
             </label>
             <p class="field__error" id="err-agree" data-error-for="agree"></p>
+            <div class="check__documents">
+              <a href="consent.html" target="_blank" rel="noopener">Текст согласия</a>
+              <a href="privacy.html" target="_blank" rel="noopener">Политика обработки данных</a>
+            </div>
           </div>
 
           <button class="btn btn--primary lead__cta" type="submit" id="submit-btn">Записаться бесплатно</button>
 
-          <p class="form__fail" data-fail role="alert" hidden></p>
+          <p class="form__fail" id="err-submit" data-fail role="alert" hidden></p>
         </form>
 
         <div class="form-success" data-success role="status" aria-live="polite" tabindex="-1" hidden>
@@ -731,6 +736,6 @@
 <!-- Быстрый возврат к началу: появляется на мобильном после прокрутки -->
 <button class="totop" id="totop" type="button" aria-label="Вернуться к началу страницы"></button>
 
-<script src="script.js?v=20261210-lead-status"></script>
+<script src="script.js?v=20261210-mobile-lead-status"></script>
 </body>
 </html>
