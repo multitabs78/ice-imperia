@@ -1054,7 +1054,7 @@
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      if (submitBtn && submitBtn.disabled) return;
+      if (form.hidden || (submitBtn && submitBtn.disabled)) return;
       clearFail();
 
       var firstInvalid = null;
@@ -1077,16 +1077,24 @@
         return;
       }
 
+      var payload = new FormData(form);
+      var honeypotFilled = String(payload.get('company') || '').trim() !== '';
+
       fetch(FORM_ENDPOINT, {
         method: 'POST',
-        body: new FormData(form),
+        body: payload,
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
         .then(function (res) {
           return res.json().then(function (data) {
             done();
-            if (res.ok && data && data.ok === true) showSuccess();
-            else showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
+            if (res.ok && data && data.ok === true) {
+              showSuccess();
+              // Сервер возвращает ok для ловушки, хотя заявка не отправлена.
+              if (!honeypotFilled && window.iceAnalytics) window.iceAnalytics.trackTrial();
+            } else {
+              showFail(data && typeof data.message === 'string' ? data.message : '', restoreSubmitFocus);
+            }
           });
         })
         .catch(function () {
