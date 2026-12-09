@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Оформление спортивной страховки — GoProtect</title>
+  <style>
+    body { margin: 0; }
+    .widget-status { padding: 1rem; color: #2C2416; font: 1rem/1.6 system-ui, sans-serif; }
+    .widget-status a { color: #007693; }
+  </style>
+</head>
+<body>
+  <!-- GoProtect Widget Code Starts -->
+  <div id="goProtectWidget2021">
+    <div class="widget-status" role="status">
+      <span id="widget-message">Загружаем форму GoProtect…</span>
+      <a href="insurance.html" id="widget-retry" hidden>Попробовать ещё раз</a>
+    </div>
+  </div>
+  <script>
+    // События клавиатуры из фрейма не доходят до диалога на странице школы.
+    window.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      var dialog = window.frameElement && window.frameElement.closest('dialog');
+      if (dialog && dialog.open) {
+        event.preventDefault();
+        dialog.close();
+      }
+    });
+
+    // GoProtect заменяет сообщение формой, когда загрузятся его скрипты.
+    window.addEventListener('error', function (event) {
+      var message = document.getElementById('widget-message');
+      if (message && (event.target === window || event.target.tagName === 'SCRIPT')) {
+        message.textContent = 'Не удалось загрузить форму GoProtect.';
+        document.getElementById('widget-retry').hidden = false;
+      }
+    }, true);
+  </script>
+  <script src="https://www.goprotect.ru/widget/alduin?v=latest&amp;partnerId=3120&amp;bump=p3120&amp;type=20&amp;sport=55&amp;award=50000"></script>
+  <!-- GoProtect Widget Code Ends -->
+</body>
+</html>
