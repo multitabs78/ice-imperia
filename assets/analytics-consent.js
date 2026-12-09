@@ -98,7 +98,9 @@
     '</div>',
     '<p data-status role="status" hidden></p>'
   ].join('');
-  document.body.appendChild(panel);
+  var main = document.querySelector('main');
+  if (main) main.before(panel);
+  else document.body.appendChild(panel);
 
   var settings = document.createElement('button');
   settings.type = 'button';

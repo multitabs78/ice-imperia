@@ -46,8 +46,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="assets/analytics-consent.css?v=1">
-  <script defer src="assets/analytics-consent.js?v=2"></script>
+  <link rel="stylesheet" href="assets/analytics-consent.css?v=2">
+  <script defer src="assets/analytics-consent.js?v=3"></script>
 </head>
 <body>
 
