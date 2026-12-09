@@ -8,11 +8,34 @@
   var tag;
   var tagReady = false;
   var counterRunning = false;
+  var refusedOnPage = false;
   var queue;
 
   function readChoice() {
-    var match = document.cookie.match(/(?:^|;\s*)ice_analytics_consent=(allow|deny)(?:;|$)/);
-    return match ? match[1] : '';
+    try {
+      var match = document.cookie.match(/(?:^|;\s*)ice_analytics_consent=(allow(?:-[a-z0-9-]+)?|deny)(?:;|$)/);
+      return match ? match[1] : '';
+    } catch (error) {
+      return '';
+    }
+  }
+
+  function saveChoice(choice) {
+    // Новое значение позволяет отличить сохранённое согласие от старой cookie.
+    var value = choice === 'allow'
+      ? 'allow-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2)
+      : 'deny';
+    var cookie = cookieName + '=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax';
+    try {
+      document.cookie = cookie + (window.location.protocol === 'https:' ? '; Secure' : '');
+    } catch (error) {
+      return false;
+    }
+    return readChoice() === value;
+  }
+
+  function analyticsAllowed() {
+    return !refusedOnPage && readChoice().startsWith('allow');
   }
 
   function runCounter(method, value) {
@@ -91,7 +114,7 @@
   }
 
   function syncCounter() {
-    if (readChoice() === 'allow') startCounter();
+    if (analyticsAllowed()) startCounter();
     else stopCounter();
   }
 
@@ -105,15 +128,25 @@
 
   panel.querySelectorAll('[data-choice]').forEach(function (button) {
     button.addEventListener('click', function () {
-      var choice = button.dataset.choice;
-      var cookie = cookieName + '=' + choice + '; Max-Age=15552000; Path=/; SameSite=Lax';
-      document.cookie = cookie + (window.location.protocol === 'https:' ? '; Secure' : '');
-      syncCounter();
+      var denied = button.dataset.choice === 'deny';
+      if (denied) {
+        refusedOnPage = true;
+        stopCounter();
+      }
 
-      if (choice === 'allow' && readChoice() !== 'allow') {
-        status.textContent = 'Браузер не сохранил выбор. Аналитика выключена.';
+      if (!saveChoice(button.dataset.choice)) {
+        refusedOnPage = true;
+        stopCounter();
+        status.textContent = denied
+          ? 'Аналитика выключена на этой странице. Браузер не сохранил ваш выбор'
+          : 'Браузер не сохранил выбор. Аналитика выключена.';
         status.hidden = false;
         return;
+      }
+
+      if (!denied) {
+        refusedOnPage = false;
+        syncCounter();
       }
 
       status.hidden = true;
@@ -125,7 +158,7 @@
 
   window.iceAnalytics = {
     trackTrial: function () {
-      if (counterRunning && readChoice() === 'allow') runCounter('reachGoal', 'trial_submit_success');
+      if (counterRunning && analyticsAllowed()) runCounter('reachGoal', 'trial_submit_success');
     }
   };
 
