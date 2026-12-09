@@ -39,7 +39,7 @@ $site_name  = (string) setting('site_name', 'Империя льда');
 $email_to   = (string) setting('email_to');
 $email_from = (string) setting('email_from');
 $relay_url  = (string) setting('relay_url');
-$relay_key  = (string) setting('relay_key');
+$relay_key  = (string) getenv('IMPERIA_RELAY_KEY');
 $proxy      = (string) setting('proxy');
 
 $config_missing = !is_file($config_path);
@@ -67,100 +67,6 @@ function field($key, $limit = 200) {
 // он раскрывает конфигурацию и умеет отправлять реальные сообщения.
 if (isset($_GET['selftest'])) {
     respond(false, 'Страница не найдена', 404);
-}
-
-/* ---------------------------------------------------------
-   Проверка связи: откройте в браузере https://ваш-сайт/send.php?selftest=1
-   Покажет, доступен ли Telegram с хостинга. Токен не выводится.
-   После настройки эту строку можно удалить.
-   --------------------------------------------------------- */
-if (isset($_GET['selftest'])) {
-    $report = [
-        'config.php'      => $config_missing
-                             ? 'НЕ НАЙДЕН — скопируйте config.sample.php в config.php и заполните'
-                             : 'на месте',
-        'curl'            => function_exists('curl_init'),
-        'allow_url_fopen' => (bool) ini_get('allow_url_fopen'),
-    ];
-
-    // Прямая связь с Telegram — проверяем, только если токен указан на сайте
-    if (strpos($token, ':') !== false) {
-        $direct = tg_request('https://api.telegram.org/bot' . $token . '/getMe', []);
-        $info   = json_decode($direct['body'], true);
-        $report['telegram_напрямую'] = [
-            'способ'            => $direct['via'],
-            'http_код'          => $direct['code'],
-            'ошибка_соединения' => $direct['error'],
-            'ответ'             => is_array($info) ? $info : $direct['body'],
-        ];
-    } else {
-        $report['telegram_напрямую'] = 'токен на сайте не указан — заявки идут через ретранслятор';
-    }
-
-    // Связь через ретранслятор, если он настроен
-    if ($relay_url !== '') {
-        $ping = tg_request($relay_url, ['ping' => 1, 'key' => $relay_key]);
-        $pong = json_decode($ping['body'], true);
-        $report['ретранслятор'] = [
-            'адрес'             => $relay_url,
-            'http_код'          => $ping['code'],
-            'ошибка_соединения' => $ping['error'],
-            'ответ'             => is_array($pong) ? $pong : $ping['body'],
-        ];
-    } else {
-        $report['ретранслятор'] = 'не настроен';
-    }
-
-    // ?selftest=send — отправляет настоящее тестовое сообщение тем же путём,
-    // что и обычная заявка. Так видно, доходит ли она до чата.
-    if ($_GET['selftest'] === 'send') {
-        $probe = ['parse_mode' => 'HTML', 'text' => '<b>Проверка связи</b>' . "\n" . 'Сообщение отправлено со страницы send.php?selftest=send'];
-        if ($chat_id !== '') $probe['chat_id'] = $chat_id;
-        if ($relay_url !== '') { $probe['key'] = $relay_key; $where = $relay_url; }
-        else { $where = 'https://api.telegram.org/bot' . $token . '/sendMessage'; }
-
-        $try = tg_request($where, $probe);
-        $res = json_decode($try['body'], true);
-
-        // Расшифровка частых ответов Telegram
-        $hint = '';
-        $why = is_array($res) && isset($res['description']) ? $res['description'] : '';
-        if (stripos($why, 'unauthorized') !== false) {
-            $hint = 'Токен бота недействителен. Если заявки идут через ретранслятор, '
-                  . 'токен берётся из свойства BOT_TOKEN в Apps Script, а не из config.php. '
-                  . 'Проверьте, что там свежий токен от @BotFather, целиком и без пробелов.';
-        } elseif (stripos($why, 'chat not found') !== false) {
-            $hint = 'Чат не найден: бот не добавлен в группу либо указан неверный chat_id.';
-        } elseif (stripos($why, 'not enough rights') !== false || stripos($why, 'blocked') !== false) {
-            $hint = 'Бот в чате есть, но не может писать: дайте ему права администратора.';
-        } elseif (stripos($why, 'ключ') !== false) {
-            $hint = 'Ретранслятор отклонил запрос: relay_key в config.php не совпадает с RELAY_KEY в Apps Script.';
-        }
-        $report['тестовое_сообщение'] = [
-            'куда'              => $relay_url !== '' ? 'через ретранслятор' : 'напрямую в Telegram',
-            'http_код'          => $try['code'],
-            'ошибка_соединения' => $try['error'],
-            'ответ'             => is_array($res) ? $res : $try['body'],
-            'итог'              => (is_array($res) && !empty($res['ok']))
-                                   ? 'сообщение доставлено, проверьте чат'
-                                   : 'НЕ доставлено, смотрите ответ выше',
-        ];
-        if ($hint !== '') $report['тестовое_сообщение']['подсказка'] = $hint;
-
-        // Заодно проверяем запасной канал — письмо
-        if ($email_to !== '') {
-            $sent = send_mail_lead($email_to, $email_from, 'Проверка связи — ' . $site_name,
-                                   'Тестовое сообщение со страницы send.php?selftest=send');
-            $report['тестовое_письмо'] = [
-                'куда' => $email_to,
-                'итог' => $sent ? 'функция mail() приняла письмо, проверьте почту и папку «Спам»'
-                                : 'mail() вернула отказ — на хостинге может быть отключена отправка почты',
-            ];
-        }
-    }
-
-    echo json_encode($report, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -272,8 +178,8 @@ foreach ($fields as $key => $value) {
    --------------------------------------------------------- */
 
 /**
- * Запрос к Telegram. Сначала пробуем cURL, при неудаче — потоковую обёртку.
- * Возвращаем не только ответ, но и причину сбоя, чтобы её было видно в логе.
+ * Запрос к Telegram или ретранслятору. Если cURL недоступен, используем потоки.
+ * При сбое не повторяем POST: сервер мог принять заявку до обрыва связи.
  */
 function tg_request($url, $payload) {
     global $proxy;
@@ -293,17 +199,15 @@ function tg_request($url, $payload) {
         if ($proxy !== '') curl_setopt($ch, CURLOPT_PROXY, $proxy);
         $body = curl_exec($ch);
         $out['via']   = 'curl';
-        $out['error'] = curl_error($ch);
+        $out['error'] = $body === false ? 'транспорт cURL, код ' . curl_errno($ch) : '';
         $out['code']  = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
+        unset($ch);
 
-        if ($body !== false && $body !== '') {
-            $out['body'] = $body;
-            return $out;
-        }
+        if ($body !== false) $out['body'] = $body;
+        return $out;
     }
 
-    // Запасной путь, если cURL отсутствует или не смог соединиться
+    // Запасной транспорт на хостингах без расширения cURL.
     if (ini_get('allow_url_fopen')) {
         $context = stream_context_create([
             'http' => [
@@ -312,18 +216,21 @@ function tg_request($url, $payload) {
                 'content'       => http_build_query($payload),
                 'timeout'       => 15,
                 'ignore_errors' => true,
+                'max_redirects' => 6,
             ],
         ]);
         $body = @file_get_contents($url, false, $context);
-        $out['via'] = $out['via'] ? $out['via'] . '+stream' : 'stream';
-        if ($body !== false && $body !== '') {
-            $out['body'] = $body;
-            $out['error'] = '';
-            return $out;
+        $headers = function_exists('http_get_last_response_headers')
+            ? http_get_last_response_headers() : ($http_response_header ?? []);
+        foreach ($headers ?? [] as $header) {
+            if (preg_match('~^HTTP/\S+ (\d{3})(?:\s|$)~', $header, $status)) {
+                $out['code'] = (int) $status[1];
+            }
         }
-        $last = error_get_last();
-        if ($last && !$out['error']) $out['error'] = $last['message'];
-    } elseif (!$out['via']) {
+        $out['via'] = 'stream';
+        $out['body'] = $body === false ? '' : $body;
+        $out['error'] = $body === false ? 'ошибка HTTP-потока' : '';
+    } else {
         $out['error'] = 'на хостинге нет ни cURL, ни allow_url_fopen';
     }
 
@@ -366,31 +273,29 @@ if ($relay_url !== '') {
 // Если задан ретранслятор, идём через него: он перешлёт заявку в Telegram
 $endpoint = $relay_url !== '' ? $relay_url : $url;
 
-$sent   = tg_request($endpoint, $payload);
-$result = $sent['body'] ? json_decode($sent['body'], true) : null;
-$tg_ok  = is_array($result) && !empty($result['ok']);
+$sent = ($relay_url !== '' && $relay_key === '')
+    ? ['body' => '', 'error' => 'не задан IMPERIA_RELAY_KEY', 'code' => 0, 'via' => '']
+    : tg_request($endpoint, $payload);
+$result = json_decode($sent['body'], true);
+$tg_ok = $sent['code'] >= 200 && $sent['code'] < 300 && ($result['ok'] ?? false) === true;
 
 if ($tg_ok) {
     $_SESSION['last_lead'] = time();
     respond(true, 'Заявка принята');
 }
 
-// Telegram не ответил — отправляем письмо, чтобы заявка не пропала
+$delivery_error = sprintf('транспорт: %s, HTTP: %d, причина: %s',
+    $sent['via'] ?: 'нет', $sent['code'], $sent['error'] ?: 'нет подтверждения отправки');
+
+// Telegram не подтвердил отправку — пробуем резервную почту.
 $mailed = send_mail_lead($email_to, $email_from, 'Заявка с сайта — ' . $site_name, $plain);
 
 if ($mailed) {
     $_SESSION['last_lead'] = time();
-    error_log('[Империя льда] Telegram недоступен, заявка ушла на почту ' . $email_to
-        . '. Причина: ' . ($sent['error'] ?: 'пустой ответ'));
+    error_log('[Империя льда] Заявка принята почтовой подсистемой. Telegram: ' . $delivery_error);
     respond(true, 'Заявка принята');
 }
 
 // Заявка не ушла — пишем в лог сервера, посетителю показываем телефон
-$reason = is_array($result) && isset($result['description'])
-    ? 'Telegram: ' . $result['description']
-    : ($sent['error'] ? 'соединение: ' . $sent['error'] : 'пустой ответ');
-error_log(sprintf(
-    '[Империя льда] Заявка не ушла. Способ: %s, HTTP: %d, причина: %s, ответ: %s',
-    $sent['via'] ?: 'нет', $sent['code'], $reason, substr((string) $sent['body'], 0, 300)
-));
+error_log('[Империя льда] Заявка не ушла. Telegram: ' . $delivery_error . '; почта: нет подтверждения отправки');
 respond(false, 'Не получилось отправить заявку', 502);

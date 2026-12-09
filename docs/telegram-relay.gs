@@ -18,7 +18,7 @@
 
          BOT_TOKEN   — токен бота от @BotFather
          CHAT_ID     — id чата, например -1001234567890
-         RELAY_KEY   — любой придуманный пароль, например ImperiaLda2026xY
+         RELAY_KEY   — случайный секрет, совпадающий с IMPERIA_RELAY_KEY на сервере
          SHEET_ID    — необязательно: id Google Таблицы для журнала заявок
 
       Нажмите «Сохранить свойства скрипта».
@@ -31,10 +31,8 @@
 
    5. Скопируйте «URL веб-приложения» (вида
       https://script.google.com/macros/s/AKfyc.../exec)
-      и впишите в send.php:
-
-         $relay_url = 'сюда адрес';
-         $relay_key = 'тот же пароль, что в RELAY_KEY';
+      и укажите его в relay_url в config.php. Передайте секрет PHP-процессу
+      через переменную окружения IMPERIA_RELAY_KEY.
 
    6. Проверьте: откройте адрес веб-приложения в браузере.
       Должно появиться {"ok":true,"service":"relay"}.
@@ -62,11 +60,11 @@ function doPost(e) {
 
   // Проверка пароля: без него ретранслятором мог бы пользоваться кто угодно
   var key = props.getProperty('RELAY_KEY');
-  if (key && params.key !== key) {
+  if (!key || params.key !== key) {
     return reply({ ok: false, description: 'Неверный ключ' });
   }
 
-  // Пинг из send.php?selftest=1 — просто проверка связи, ничего не отправляем
+  // Авторизованный пинг без отправки сообщения.
   if (params.ping) {
     return reply({ ok: true, ping: true });
   }
