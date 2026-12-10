@@ -14,7 +14,12 @@
   function readChoice() {
     try {
       var choice = localStorage.getItem(storageKey);
-      return choice === 'accepted' || choice === 'declined' ? choice : '';
+      if (choice !== null) return choice === 'accepted' || choice === 'declined' ? choice : '';
+
+      // Не переносим старый выбор в localStorage: браузер сам учитывает срок cookie.
+      var legacy = document.cookie.match(/(?:^|;\s*)ice_analytics_consent=(allow(?:-[a-z0-9-]+)?|deny)(?:;|$)/);
+      if (!legacy) return '';
+      return legacy[1] === 'deny' ? 'declined' : 'accepted';
     } catch (error) {
       return '';
     }
@@ -23,7 +28,7 @@
   function saveChoice(choice) {
     try {
       localStorage.setItem(storageKey, choice);
-      return readChoice() === choice;
+      return localStorage.getItem(storageKey) === choice;
     } catch (error) {
       return false;
     }
