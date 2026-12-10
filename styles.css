@@ -1783,3 +1783,154 @@ html:has(.insurance[open]){overflow:hidden}
   .card__inner{transition:none}
   .card__face{transition:none}
 }
+
+/* ---------- Баннер cookie ---------- */
+html:has(.analytics-consent) {
+  --cookie-banner-space: 156px;
+  scroll-padding-bottom: var(--cookie-banner-space);
+}
+
+html:has(.analytics-consent) body {
+  padding-bottom: var(--cookie-banner-space);
+}
+
+.analytics-consent {
+  position: fixed;
+  z-index: 80;
+  left: 24px;
+  bottom: 24px;
+  width: 320px;
+  padding: 12px;
+  background: var(--sand);
+  color: var(--ink);
+  border: 1px solid var(--gold);
+  border-radius: var(--r);
+  box-shadow: 0 8px 24px rgb(15 28 36 / 16%);
+  font-family: var(--font-text);
+  font-size: 14px;
+  line-height: 1.25;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.analytics-consent.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.analytics-consent p {
+  margin: 0 0 4px;
+}
+
+.analytics-consent p a {
+  color: var(--blue-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  white-space: nowrap;
+}
+
+.analytics-consent__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.analytics-consent__actions button {
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: var(--r);
+  background: transparent;
+  color: inherit;
+  font-weight: 600;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.analytics-consent__actions button:hover {
+  background: var(--silver);
+  color: var(--deep);
+}
+
+.analytics-consent__actions button:active {
+  border-color: var(--blue-dark);
+}
+
+.analytics-consent__actions .analytics-consent__accept {
+  background: var(--blue);
+  color: var(--deep);
+  border-color: var(--blue);
+}
+
+.analytics-consent__actions .analytics-consent__accept:hover {
+  background: var(--blue-dark);
+  color: var(--white);
+  border-color: var(--blue-dark);
+}
+
+.analytics-consent :is(a, button):focus-visible {
+  outline: 2px solid var(--blue-dark);
+  outline-offset: 2px;
+}
+
+.footer__legals:has(.analytics-consent__settings) {
+  align-items: center;
+}
+
+.analytics-consent__settings {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.analytics-consent__settings:focus-visible {
+  outline-color: var(--gold);
+}
+
+@media (max-width: 767px) {
+  html:has(.analytics-consent) {
+    --cookie-banner-space: calc(100px + env(safe-area-inset-bottom));
+  }
+
+  .analytics-consent {
+    inset: auto 0 0;
+    width: auto;
+    border: 0;
+    border-top: 1px solid var(--gold);
+    border-radius: 0;
+    padding: 7px clamp(12px, 4vw, 16px) calc(7px + env(safe-area-inset-bottom));
+    background: var(--deep);
+    color: var(--white);
+    box-shadow: none;
+  }
+
+  .analytics-consent p a {
+    color: var(--silver);
+  }
+
+  .analytics-consent :is(a, button):focus-visible {
+    outline-color: var(--gold);
+  }
+
+  body:has(.analytics-consent) .hero__content {
+    padding-bottom: max(clamp(36px, 6vw, 52px), var(--cookie-banner-space));
+  }
+
+  body:has(.analytics-consent) .totop {
+    bottom: calc(16px + var(--cookie-banner-space));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .analytics-consent {
+    transform: none;
+    transition: none;
+  }
+}
